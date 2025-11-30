@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Secure Random Coin Toss</title>
+
+<style>
+    body {
+        margin: 0;
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #203A43, #2C5364);
+        height: 100vh;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+    }
+
+    .container {
+        width: 320px;
+        text-align: center;
+        background: rgba(255, 255, 255, 0.1);
+        padding: 30px;
+        border-radius: 15px;
+        backdrop-filter: blur(10px);
+    }
+
+    .choice-box button {
+        width: 120px;
+        padding: 10px;
+        margin: 10px;
+        border-radius: 10px;
+        border: none;
+        background: gold;
+        color: black;
+        font-size: 16px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: 0.3s;
+    }
+
+    button.selected {
+        background: orange;
+        transform: scale(1.06);
+    }
+
+    #flipBtn {
+        padding: 12px 25px;
+        background: lime;
+        border-radius: 10px;
+        border: none;
+        font-weight: bold;
+        font-size: 17px;
+        cursor: pointer;
+        margin-top: 20px;
+    }
+
+    .coin {
+        width: 150px;
+        height: 150px;
+        margin: 20px auto;
+        border-radius: 50%;
+        background: gold;
+        font-size: 30px;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        box-shadow: 0 0 25px gold;
+        transition: transform 0.6s;
+    }
+
+    .flip {
+        transform: rotateY(360deg);
+    }
+</style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🪙 Secure Coin Toss</h1>
+
+    <h3>Select Your Guess:</h3>
+
+    <div class="choice-box">
+        <button id="headBtn" onclick="selectChoice('HEADS')">HEADS</button>
+        <button id="tailBtn" onclick="selectChoice('TAILS')">TAILS</button>
+    </div>
+
+    <div class="coin" id="coin">?</div>
+    <button id="flipBtn" onclick="flipCoin()">FLIP COIN</button>
+
+    <p id="resultText" style="font-size: 18px; margin-top: 20px;"></p>
+</div>
+
+<script>
+    let userChoice = null;
+
+    function selectChoice(choice) {
+        userChoice = choice;
+
+        document.getElementById("headBtn").classList.remove("selected");
+        document.getElementById("tailBtn").classList.remove("selected");
+
+        if (choice === "HEADS") {
+            document.getElementById("headBtn").classList.add("selected");
+        } else {
+            document.getElementById("tailBtn").classList.add("selected");
+        }
+    }
+
+    function secureRandom() {
+        // stronger randomness than Math.random()
+        const array = new Uint32Array(1);
+        crypto.getRandomValues(array);
+        return array[0] % 2; // returns 0 or 1
+    }
+
+    function flipCoin() {
+        if (!userChoice) {
+            alert("Please pick HEADS or TAILS first!");
+            return;
+        }
+
+        const coin = document.getElementById("coin");
+        const resultText = document.getElementById("resultText");
+
+        coin.classList.add("flip");
+
+        setTimeout(() => {
+            coin.classList.remove("flip");
+
+            const rand = secureRandom();  
+            const result = rand === 0 ? "HEADS" : "TAILS";
+
+            coin.textContent = result;
+
+            if (userChoice === result) {
+                resultText.textContent = "🎉 You WON! It was " + result;
+                resultText.style.color = "lightgreen";
+            } else {
+                resultText.textContent = "❌ You LOST! It was " + result;
+                resultText.style.color = "red";
+            }
+        }, 600);
+    }
+</script>
+
+</body>
+</html>
